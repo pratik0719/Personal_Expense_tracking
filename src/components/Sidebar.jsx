@@ -11,6 +11,7 @@ import {
   PlusIcon,
   ReportIcon,
   SettingsIcon,
+  WalletIcon,
 } from "./Icons";
 
 const NAV_ITEMS = [
@@ -19,6 +20,15 @@ const NAV_ITEMS = [
   { label: "Report", path: "/report", icon: ReportIcon },
   { label: "Budgets", path: "/budgets", icon: BudgetIcon },
   { label: "Loans", path: "/loans", icon: LoanIcon },
+];
+
+// Desktop only: the phone tab bar has no room for a sixth tab, so phones
+// reach Accounts from the balance card on Home.
+const DESKTOP_ITEMS = [
+  ...NAV_ITEMS.slice(0, 1),
+  { label: "Accounts", path: "/accounts", icon: WalletIcon },
+  ...NAV_ITEMS.slice(1),
+  { label: "Settings", path: "/settings", icon: SettingsIcon },
 ];
 
 /**
@@ -50,7 +60,7 @@ function Sidebar() {
         </button>
 
         <nav aria-label="Main" className="space-y-1">
-          {[...NAV_ITEMS, { label: "Settings", path: "/settings", icon: SettingsIcon }].map((item) => (
+          {DESKTOP_ITEMS.map((item) => (
             <NavLink
               key={item.path}
               to={item.path}

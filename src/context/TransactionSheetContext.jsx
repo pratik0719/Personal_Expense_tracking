@@ -15,6 +15,7 @@ export function TransactionSheetProvider({
   addTransaction,
   updateTransaction,
   deleteTransaction,
+  accounts = [],
   children,
 }) {
   // null = closed, { mode: "add", type } or { mode: "edit", transaction }
@@ -30,7 +31,7 @@ export function TransactionSheetProvider({
   );
   const close = useCallback(() => setSheet(null), []);
 
-  const value = useMemo(() => ({ openAdd, openEdit }), [openAdd, openEdit]);
+  const value = useMemo(() => ({ openAdd, openEdit, accounts }), [openAdd, openEdit, accounts]);
   const isEditing = sheet?.mode === "edit";
 
   return (
@@ -47,6 +48,7 @@ export function TransactionSheetProvider({
             key={isEditing ? sheet.transaction.id : `new-${sheet.type}`}
             initial={isEditing ? sheet.transaction : undefined}
             defaultType={sheet.type}
+            accounts={accounts}
             onSubmit={(transaction) => {
               if (isEditing) updateTransaction(transaction);
               else addTransaction(transaction);

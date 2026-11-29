@@ -89,6 +89,14 @@ export const InfoIcon = (props) => (
   </Icon>
 );
 
+export const WalletIcon = (props) => (
+  <Icon {...props}>
+    <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3" />
+    <rect x="4" y="8" width="16" height="11" rx="2.5" />
+    <path d="M16 13.5h.01" />
+  </Icon>
+);
+
 export const CloseIcon = (props) => (
   <Icon {...props}>
     <path d="M6 6l12 12M18 6 6 18" />

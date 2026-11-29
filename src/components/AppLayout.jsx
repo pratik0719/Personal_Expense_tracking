@@ -17,6 +17,7 @@ function AppLayout({
   addTransaction,
   updateTransaction,
   deleteTransaction,
+  accounts,
   error,
   clearError,
 }) {
@@ -25,6 +26,7 @@ function AppLayout({
       addTransaction={addTransaction}
       updateTransaction={updateTransaction}
       deleteTransaction={deleteTransaction}
+      accounts={accounts}
     >
       <div className="min-h-dvh lg:flex">
         <Sidebar />

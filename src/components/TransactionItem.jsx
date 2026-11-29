@@ -8,7 +8,7 @@ import { formatPaymentMethod, getCategoryMeta } from "../utils/finance";
  */
 function TransactionItem({ transaction }) {
   const formatCurrency = useCurrencyFormatter();
-  const { openEdit } = useTransactionSheet();
+  const { openEdit, accounts } = useTransactionSheet();
 
   const isIncome = transaction.type === "income";
   const meta = getCategoryMeta(transaction.category);
@@ -39,7 +39,7 @@ function TransactionItem({ transaction }) {
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15px] font-semibold text-white">{transaction.description}</span>
           <span className="mt-0.5 block truncate text-xs text-muted">
-            {[hasNote ? transaction.category : isIncome ? "Income" : "Expense", formatPaymentMethod(transaction)]
+            {[hasNote ? transaction.category : isIncome ? "Income" : "Expense", formatPaymentMethod(transaction, accounts)]
               .filter(Boolean)
               .join(" · ")}
           </span>

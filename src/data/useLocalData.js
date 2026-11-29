@@ -62,6 +62,7 @@ export function useLocalData() {
     clearError: () => setError(null),
     tx: crud("transactions"),
     budget: crud("budgets"),
+    account: crud("accounts"),
     loan: {
       ...crud("loans"),
       addPayment: (loanId, payment) =>

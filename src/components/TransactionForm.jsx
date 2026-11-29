@@ -9,21 +9,37 @@ import { CATEGORIES, PAYMENT_METHODS, getCategoryMeta, getPaymentMethodMeta, tod
  * Thumb-first: a large amount field with a numeric keypad, tappable
  * category tiles instead of a dropdown, and errors shown inline.
  */
-function TransactionForm({ initial, defaultType = "expense", onSubmit, onDelete }) {
+function TransactionForm({ initial, defaultType = "expense", accounts = [], onSubmit, onDelete }) {
   const { settings } = useBrand();
   const isEditing = Boolean(initial);
+
+  const initialMethod = initial?.paymentMethod ?? "cash";
+  const firstAccountOf = (method) => accounts.find((account) => account.type === method)?.id ?? null;
+  const initialAccountId = accounts.some((account) => account.id === initial?.accountId)
+    ? initial.accountId
+    : firstAccountOf(initialMethod);
 
   const [type, setType] = useState(initial?.type ?? defaultType);
   const [amount, setAmount] = useState(initial ? String(initial.amount) : "");
   const [category, setCategory] = useState(initial?.category ?? CATEGORIES[defaultType][0]);
   const [description, setDescription] = useState(initial?.description ?? "");
   const [date, setDate] = useState(initial?.date ?? todayISO());
-  const [paymentMethod, setPaymentMethod] = useState(initial?.paymentMethod ?? "cash");
+  const [paymentMethod, setPaymentMethod] = useState(initialMethod);
+  const [accountId, setAccountId] = useState(initialAccountId);
   const [accountName, setAccountName] = useState(initial?.accountName ?? "");
   const [error, setError] = useState("");
 
   const methodMeta = getPaymentMethodMeta(paymentMethod);
   const needsName = paymentMethod === "bank" || paymentMethod === "wallet";
+  // Saved accounts of the chosen kind. When there are any, the user picks
+  // one so the amount is added to / taken from that account's balance.
+  const methodAccounts = accounts.filter((account) => account.type === paymentMethod);
+  const selectedAccount = methodAccounts.find((account) => account.id === accountId) ?? null;
+
+  const handleMethodChange = (method) => {
+    setPaymentMethod(method);
+    setAccountId(firstAccountOf(method));
+  };
 
   const handleTypeChange = (newType) => {
     setType(newType);
@@ -46,8 +62,10 @@ function TransactionForm({ initial, defaultType = "expense", onSubmit, onDelete 
       description: description.trim() || category,
       date,
       paymentMethod,
-      // Bank / wallet name is optional; cash never has one.
-      accountName: needsName ? accountName.trim() : "",
+      // Linked to a saved account: it counts toward that account's balance.
+      accountId: selectedAccount?.id ?? null,
+      // Otherwise the typed bank / wallet name is optional; cash never has one.
+      accountName: selectedAccount ? selectedAccount.name : needsName ? accountName.trim() : "",
     });
   };
 
@@ -138,7 +156,7 @@ function TransactionForm({ initial, defaultType = "expense", onSubmit, onDelete 
               key={method.value}
               type="button"
               aria-pressed={paymentMethod === method.value}
-              onClick={() => setPaymentMethod(method.value)}
+              onClick={() => handleMethodChange(method.value)}
               className={`pill flex flex-1 items-center justify-center gap-1.5 py-2.5 ${
                 paymentMethod === method.value ? "pill-active" : ""
               }`}
@@ -149,7 +167,29 @@ function TransactionForm({ initial, defaultType = "expense", onSubmit, onDelete 
           ))}
         </div>
 
-        {needsName && (
+        {methodAccounts.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={`Choose ${methodMeta.label.toLowerCase()}`}>
+            {methodAccounts.map((account) => (
+              <button
+                key={account.id}
+                type="button"
+                aria-pressed={account.id === accountId}
+                onClick={() => setAccountId(account.id)}
+                className={`pill max-w-full truncate px-4 py-2 text-sm ${account.id === accountId ? "pill-active" : "text-muted"}`}
+              >
+                {account.name}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {methodAccounts.length === 0 && (
+          <p className="mt-2 text-xs text-faint">
+            Add your {methodMeta.label.toLowerCase()} under Accounts to track its balance automatically.
+          </p>
+        )}
+
+        {needsName && methodAccounts.length === 0 && (
           <div className="mt-3">
             <label htmlFor="tx-account-name" className="mb-2 block text-sm font-semibold text-muted">
               {methodMeta.label} name <span className="font-normal text-faint">(optional)</span>

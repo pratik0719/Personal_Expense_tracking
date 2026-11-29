@@ -12,6 +12,7 @@ const ReportPage = lazy(() => import("./pages/ReportPage"));
 const BudgetsPage = lazy(() => import("./pages/BudgetsPage"));
 const LoansPage = lazy(() => import("./pages/LoansPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
+const AccountsPage = lazy(() => import("./pages/AccountsPage"));
 
 function Splash({ label = "Loading…" }) {
   return (
@@ -25,7 +26,7 @@ function Splash({ label = "Loading…" }) {
 }
 
 /**
- * App owns all transactions, budgets and loans. They are stored on this
+ * App owns all transactions, budgets, loans and accounts. They are stored on this
  * device (IndexedDB, see data/useLocalData.js) — no account or server —
  * so the app works fully offline.
  */
@@ -34,7 +35,7 @@ function App() {
 
   if (!data.ready) return <Splash label="Loading your data…" />;
 
-  const { transactions, budgets, loans, tx, budget, loan } = data;
+  const { transactions, budgets, loans, accounts, tx, budget, loan, account } = data;
 
   return (
     <>
@@ -47,14 +48,27 @@ function App() {
                 addTransaction={tx.add}
                 updateTransaction={tx.update}
                 deleteTransaction={tx.remove}
+                accounts={accounts}
                 error={data.error}
                 clearError={data.clearError}
               />
             }
           >
-            <Route path="/" element={<HomePage transactions={transactions} budgets={budgets} loans={loans} />} />
+            <Route path="/" element={<HomePage transactions={transactions} budgets={budgets} loans={loans} accounts={accounts} />} />
             <Route path="/activity" element={<ActivityPage transactions={transactions} />} />
-            <Route path="/report" element={<ReportPage transactions={transactions} budgets={budgets} />} />
+            <Route path="/report" element={<ReportPage transactions={transactions} budgets={budgets} accounts={accounts} />} />
+            <Route
+              path="/accounts"
+              element={
+                <AccountsPage
+                  accounts={accounts}
+                  transactions={transactions}
+                  addAccount={account.add}
+                  updateAccount={account.update}
+                  deleteAccount={account.remove}
+                />
+              }
+            />
             <Route
               path="/budgets"
               element={
@@ -87,6 +101,7 @@ function App() {
                   transactions={transactions}
                   budgets={budgets}
                   loans={loans}
+                  accounts={accounts}
                   replaceAllData={data.replaceAllData}
                 />
               }

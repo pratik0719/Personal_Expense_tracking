@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
+import BackupReminder from "../components/BackupReminder";
 import { CategoryChips } from "../components/CategoryBreakdown";
 import { InfoIcon } from "../components/Icons";
 import MonthFilter from "../components/MonthFilter";
@@ -11,7 +12,9 @@ import TransactionGroups from "../components/TransactionGroups";
 import { useCurrencyFormatter } from "../context/BrandContext";
 import { useTransactionSheet } from "../context/TransactionSheetContext";
 import {
+  accountBalance,
   filterByMonth,
+  getPaymentMethodMeta,
   getCategoryMeta,
   groupByCategory,
   isLoanSettled,
@@ -21,6 +24,7 @@ import {
   shiftMonth,
   sortByDate,
   sumAmounts,
+  totalBalance,
 } from "../utils/finance";
 
 const RECENT_LIMIT = 8;
@@ -33,10 +37,10 @@ const getGreeting = () => {
 };
 
 /**
- * Home: the selected month's spending gauge, income and balance,
- * open loans and the latest transactions.
+ * Home: the selected month's spending gauge, income and net flow,
+ * account balances, open loans and the latest transactions.
  */
-function HomePage({ transactions, budgets, loans }) {
+function HomePage({ transactions, budgets, loans, accounts = [] }) {
   const formatCurrency = useCurrencyFormatter();
   const { openAdd } = useTransactionSheet();
   const today = new Date();
@@ -70,6 +74,8 @@ function HomePage({ transactions, budgets, loans }) {
 
       <div className="space-y-4 px-4 pt-2 sm:px-6 lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-5 lg:space-y-0 lg:px-8">
         <div className="space-y-4">
+          <BackupReminder transactions={transactions} budgets={budgets} loans={loans} accounts={accounts} />
+
           {/* Spending gauge */}
           <section className="panel px-5 pt-6 pb-5">
             <SpendGauge
@@ -111,12 +117,43 @@ function HomePage({ transactions, budgets, loans }) {
             />
             <StatTile
               icon="◎"
-              label="Balance"
+              label="Saved"
               value={formatCurrency(balance, { whole: true })}
               valueClass={balance < 0 ? "text-down" : ""}
               note={income > 0 ? `${((balance / income) * 100).toFixed(0)}% of income saved` : "Income − expenses"}
             />
           </div>
+
+          {/* Account balances (also the way into Accounts on phones) */}
+          <Link to="/accounts" className="panel flex items-center gap-4 p-4 transition hover:brightness-110">
+            {accounts.length > 0 ? (
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-white/90">Total balance</p>
+                <p className={`money mt-1 truncate text-2xl font-bold ${totalBalance(accounts, transactions) < 0 ? "text-down" : ""}`}>
+                  {formatCurrency(totalBalance(accounts, transactions))}
+                </p>
+                <ul className="mt-3 space-y-1.5 text-sm">
+                  {accounts.slice(0, 3).map((account) => (
+                    <li key={account.id} className="flex items-center justify-between gap-3">
+                      <span className="min-w-0 truncate text-muted">
+                        <span aria-hidden="true">{getPaymentMethodMeta(account.type).icon}</span> {account.name}
+                      </span>
+                      <span className="money shrink-0 font-semibold">
+                        {formatCurrency(accountBalance(account, transactions), { whole: true })}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {accounts.length > 3 && <p className="mt-2 text-xs text-muted">+{accounts.length - 3} more</p>}
+              </div>
+            ) : (
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-white/90">Track your balances</p>
+                <p className="mt-1 text-xs text-muted">Add cash, bank and wallet amounts. They update as you record income and expenses.</p>
+              </div>
+            )}
+            <span className="text-xl text-muted" aria-hidden="true">›</span>
+          </Link>
 
           {/* Loans snapshot */}
           {openLoans.length > 0 && (

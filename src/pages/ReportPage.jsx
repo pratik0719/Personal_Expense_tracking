@@ -29,7 +29,7 @@ const TABS = [
  * Report: month-over-month comparison, category breakdown
  * (expenses / budget / income) and the six-month cash-flow trend.
  */
-function ReportPage({ transactions, budgets }) {
+function ReportPage({ transactions, budgets, accounts }) {
   const formatCurrency = useCurrencyFormatter();
   const today = new Date();
   const [selected, setSelected] = useState({ month: today.getMonth(), year: today.getFullYear() });
@@ -62,7 +62,11 @@ function ReportPage({ transactions, budgets }) {
   const daysCounted = isCurrentMonth ? today.getDate() : new Date(selected.year, selected.month + 1, 0).getDate();
 
   const download = () =>
-    downloadTransactionsCsv(monthTx, `transactions-${selected.year}-${String(selected.month + 1).padStart(2, "0")}.csv`);
+    downloadTransactionsCsv(
+      monthTx,
+      `transactions-${selected.year}-${String(selected.month + 1).padStart(2, "0")}.csv`,
+      accounts
+    );
 
   return (
     <div className="mx-auto max-w-5xl">

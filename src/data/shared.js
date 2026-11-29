@@ -1,15 +1,19 @@
 import { createStore, getMany, setMany } from "idb-keyval";
 
-import { isValidBudget, isValidLoan, isValidTransaction } from "../utils/finance";
+import { isValidAccount, isValidBudget, isValidLoan, isValidTransaction } from "../utils/finance";
 
-/** The three lists that make up a user's finances. */
+/**
+ * The lists that make up a user's finances. Devices that saved data before
+ * "accounts" existed simply have no such key yet and start with an empty list.
+ */
 export const COLLECTIONS = [
   { name: "transactions", isValid: isValidTransaction },
   { name: "budgets", isValid: isValidBudget },
   { name: "loans", isValid: isValidLoan },
+  { name: "accounts", isValid: isValidAccount },
 ];
 
-export const EMPTY_DATA = { transactions: [], budgets: [], loans: [] };
+export const EMPTY_DATA = { transactions: [], budgets: [], loans: [], accounts: [] };
 
 /* ---------- On-device storage (IndexedDB) ---------- */
 
@@ -32,6 +36,7 @@ export const LEGACY_KEYS = {
   transactions: "expenseTrackerTransactions",
   budgets: "expenseTrackerBudgets",
   loans: "expenseTrackerLoans",
+  accounts: "expenseTrackerAccounts",
 };
 
 const sanitize = (raw) =>

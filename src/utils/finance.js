@@ -35,12 +35,55 @@ export const PAYMENT_METHODS = [
 
 export const getPaymentMethodMeta = (value) => PAYMENT_METHODS.find((method) => method.value === value) ?? null;
 
+/**
+ * Name to show for a transaction's account: the linked account's current
+ * name (so renaming an account updates every row), else the name typed
+ * when it was recorded.
+ */
+export const transactionAccountName = (transaction, accounts = []) =>
+  accounts.find((account) => account.id === transaction?.accountId)?.name ?? transaction?.accountName ?? "";
+
 /** "Bank · Nabil Bank", "Cash", or "" for older transactions recorded without a method. */
-export const formatPaymentMethod = (transaction) => {
+export const formatPaymentMethod = (transaction, accounts = []) => {
   const meta = getPaymentMethodMeta(transaction?.paymentMethod);
   if (!meta) return "";
-  return transaction.accountName ? `${meta.label} · ${transaction.accountName}` : meta.label;
+  const name = transactionAccountName(transaction, accounts);
+  return name && name !== meta.label ? `${meta.label} · ${name}` : meta.label;
 };
+
+/* ---------- Accounts ---------- */
+
+/**
+ * A place money is kept: cash in hand, a bank account or a digital wallet.
+ *
+ * { id, type: "cash" | "bank" | "wallet", name, openingBalance }
+ *
+ * The balance is never stored. It is always worked out as
+ * openingBalance + income into the account − expenses paid from it,
+ * so adding, editing or deleting a transaction updates it automatically.
+ */
+const roundMoney = (value) => Math.round(value * 100) / 100;
+
+/** Income minus expenses of the transactions linked to an account. */
+export const accountNetFlow = (account, transactions) =>
+  roundMoney(
+    transactions
+      .filter((transaction) => transaction.accountId === account.id)
+      .reduce((total, transaction) => total + (transaction.type === "income" ? 1 : -1) * Number(transaction.amount || 0), 0)
+  );
+
+export const accountBalance = (account, transactions) =>
+  roundMoney(Number(account.openingBalance || 0) + accountNetFlow(account, transactions));
+
+export const totalBalance = (accounts, transactions) =>
+  roundMoney(accounts.reduce((total, account) => total + accountBalance(account, transactions), 0));
+
+export const isValidAccount = (account) =>
+  account &&
+  typeof account === "object" &&
+  PAYMENT_METHODS.some((method) => method.value === account.type) &&
+  typeof account.name === "string" &&
+  Number.isFinite(Number(account.openingBalance));
 
 /** Icon and colour used to identify each category at a glance. */
 const CATEGORY_META = {
@@ -243,4 +286,40 @@ export const describeDue = (isoDate) => {
   if (days === 1) return { text: "Due tomorrow", tone: "warn" };
   if (days > 1) return { text: `Due in ${days} days`, tone: days <= 7 ? "warn" : "ok" };
   return { text: `Overdue by ${-days} ${days === -1 ? "day" : "days"}`, tone: "late" };
+};
+
+/* ---------- Currency conversion ---------- */
+
+/** Decimal places a currency uses (JPY has none). */
+export const currencyDecimals = (currency) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency }).resolvedOptions().maximumFractionDigits;
+
+/**
+ * Converts every stored amount by `rate` (1 old unit = rate new units)
+ * and rounds to the new currency's decimals.
+ *
+ * Positive amounts never round down to 0, and a loan that was fully
+ * repaid stays fully repaid even after rounding each payment separately.
+ */
+export const convertAllData = (data, rate, currency) => {
+  const factor = 10 ** currencyDecimals(currency);
+  const round = (value) => Math.round(Number(value || 0) * rate * factor) / factor;
+  const positive = (value) => Math.max(round(value), 1 / factor);
+
+  return {
+    ...data,
+    transactions: data.transactions.map((transaction) => ({ ...transaction, amount: positive(transaction.amount) })),
+    budgets: data.budgets.map((budget) => ({ ...budget, limit: positive(budget.limit) })),
+    accounts: data.accounts.map((account) => ({ ...account, openingBalance: round(account.openingBalance) })),
+    loans: data.loans.map((loan) => {
+      const amount = positive(loan.amount);
+      const payments = (loan.payments || []).map((payment) => ({ ...payment, amount: positive(payment.amount) }));
+      if (isLoanSettled(loan) && payments.length > 0) {
+        const others = payments.slice(0, -1).reduce((total, payment) => total + payment.amount, 0);
+        const last = payments[payments.length - 1];
+        payments[payments.length - 1] = { ...last, amount: Math.max(Math.round((amount - others) * factor) / factor, last.amount) };
+      }
+      return { ...loan, amount, payments };
+    }),
+  };
 };

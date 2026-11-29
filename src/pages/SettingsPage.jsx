@@ -1,10 +1,12 @@
 import { useRef, useState } from "react";
 
 import fallbackLogo from "../assets/app-logo.png";
+import BottomSheet from "../components/BottomSheet";
+import CurrencyChangeForm from "../components/CurrencyChangeForm";
 import PageHeader from "../components/PageHeader";
 import { DEFAULT_SETTINGS, useBrand, useCurrencyFormatter } from "../context/BrandContext";
-import { downloadFile, downloadTransactionsCsv } from "../utils/download";
-import { isValidBudget, isValidLoan, isValidTransaction, todayISO } from "../utils/finance";
+import { downloadTransactionsCsv, getLastBackupAt, saveFullBackup } from "../utils/download";
+import { convertAllData, formatShortDate, isValidAccount, isValidBudget, isValidLoan, isValidTransaction, toISODate, todayISO } from "../utils/finance";
 
 const CURRENCIES = [
   ["NPR", "Nepalese Rupee"], ["USD", "US Dollar"], ["EUR", "Euro"],
@@ -14,12 +16,17 @@ const CURRENCIES = [
 const COLORS = ["#6c5ce7", "#3b82f6", "#14b8a6", "#f97316", "#ec4899", "#8b5cf6"];
 
 /** App identity, display preferences and data backup tools. */
-function SettingsPage({ transactions, budgets, loans, replaceAllData }) {
+function SettingsPage({ transactions, budgets, loans, accounts, replaceAllData }) {
   const { settings, setSettings } = useBrand();
   const formatCurrency = useCurrencyFormatter();
   const [notice, setNotice] = useState({ text: "", tone: "ok" });
   const logoInput = useRef(null);
   const backupInput = useRef(null);
+  // "Delete all data" popup: null = closed, "ask" = offer a backup first, "saved" = backup done.
+  const [deleteStep, setDeleteStep] = useState(null);
+  const [lastBackupAt, setLastBackupAt] = useState(getLastBackupAt);
+  // Currency the user picked, waiting for "convert" or "just the symbol".
+  const [pendingCurrency, setPendingCurrency] = useState(null);
 
   const say = (text, tone = "ok") => setNotice({ text, tone });
 
@@ -43,14 +50,36 @@ function SettingsPage({ transactions, budgets, loans, replaceAllData }) {
   };
 
   const exportCsv = () => {
-    downloadTransactionsCsv(transactions, `transactions-${todayISO()}.csv`);
+    downloadTransactionsCsv(transactions, `transactions-${todayISO()}.csv`, accounts);
     say(`Exported ${transactions.length} transactions.`);
   };
 
-  const exportBackup = () => {
-    const backup = { app: "ExpenseFlow", version: 2, exportedAt: new Date().toISOString(), transactions, budgets, loans };
-    downloadFile(JSON.stringify(backup, null, 2), `expenseflow-backup-${todayISO()}.json`, "application/json");
-    say("Backup downloaded. Keep it somewhere safe.");
+  /** Saves a backup file; resolves true if it was saved. */
+  const backUp = async () => {
+    const saved = await saveFullBackup({ transactions, budgets, loans, accounts, currency: settings.currency });
+    if (saved) setLastBackupAt(getLastBackupAt());
+    return saved;
+  };
+
+  const exportBackup = async () => {
+    if (await backUp()) say("Backup saved. Keep the file somewhere safe, like Files or iCloud Drive.");
+  };
+
+  const hasData = transactions.length + budgets.length + loans.length + accounts.length > 0;
+
+  const chooseCurrency = (currency) => {
+    if (currency === settings.currency) return;
+    // Nothing to convert yet: just switch.
+    if (!hasData) return update("currency", currency);
+    setPendingCurrency(currency);
+  };
+
+  const convertCurrency = (rate) => {
+    const from = settings.currency;
+    replaceAllData(convertAllData({ transactions, budgets, loans, accounts }, rate, pendingCurrency));
+    setSettings((current) => ({ ...current, currency: pendingCurrency }));
+    say(`All amounts converted from ${from} to ${pendingCurrency}.`);
+    setPendingCurrency(null);
   };
 
   const restoreBackup = async (event) => {
@@ -67,25 +96,36 @@ function SettingsPage({ transactions, budgets, loans, replaceAllData }) {
         budgets: data.budgets.filter(isValidBudget),
         // Older backups (version 1) have no loans.
         loans: Array.isArray(data.loans) ? data.loans.filter(isValidLoan) : [],
+        // Backups before version 3 have no accounts.
+        accounts: Array.isArray(data.accounts) ? data.accounts.filter(isValidAccount) : [],
       };
 
-      const message = `Replace your current data with ${restored.transactions.length} transactions, ${restored.budgets.length} budgets and ${restored.loans.length} loans from this backup?`;
+      // Backups record their currency (older ones don't); the amounts in it are in that currency.
+      const backupCurrency = CURRENCIES.some(([code]) => code === data.currency) ? data.currency : null;
+      const switchesCurrency = backupCurrency && backupCurrency !== settings.currency;
+
+      const message = `Replace your current data with ${restored.transactions.length} transactions, ${restored.budgets.length} budgets, ${restored.loans.length} loans and ${restored.accounts.length} accounts from this backup?${
+        switchesCurrency ? ` The backup is in ${backupCurrency}, so the currency will change to ${backupCurrency}.` : ""
+      }`;
       if (!window.confirm(message)) return;
 
       replaceAllData(restored);
+      if (switchesCurrency) setSettings((current) => ({ ...current, currency: backupCurrency }));
       say("Backup restored.");
     } catch {
       say("That file is not a valid backup.", "error");
     }
   };
 
-  const clearAll = () => {
-    if (!window.confirm("Delete ALL transactions, budgets and loans from this device? Download a backup first if you may need them.")) return;
-    replaceAllData({ transactions: [], budgets: [], loans: [] });
-    say("All data deleted.");
+  const backUpBeforeDelete = async () => {
+    if (await backUp()) setDeleteStep("saved");
   };
 
-  const hasData = transactions.length + budgets.length + loans.length > 0;
+  const deleteEverything = () => {
+    replaceAllData({ transactions: [], budgets: [], loans: [], accounts: [] });
+    setDeleteStep(null);
+    say("All data deleted.");
+  };
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -104,6 +144,11 @@ function SettingsPage({ transactions, budgets, loans, replaceAllData }) {
           <p className="mt-1 text-sm text-muted">
             No account or internet needed — everything is saved privately in this browser and works offline. It isn&apos;t
             shared between devices, and clearing this site&apos;s browser data deletes it, so download a backup now and then.
+          </p>
+          <p className="tile mt-3 px-4 py-3 text-sm text-white/90">
+            <span className="font-semibold">On iPhone:</span> removing this app from your Home Screen deletes all its data,
+            and adding it again starts empty. Save a backup first, then use <span className="font-semibold">Restore from backup</span>{" "}
+            after adding it back.
           </p>
         </section>
 
@@ -125,12 +170,12 @@ function SettingsPage({ transactions, budgets, loans, replaceAllData }) {
 
             <div>
               <label htmlFor="brand-currency" className="mb-2 block text-sm font-semibold text-muted">Currency</label>
-              <select id="brand-currency" value={settings.currency} onChange={(event) => update("currency", event.target.value)} className="field">
+              <select id="brand-currency" value={settings.currency} onChange={(event) => chooseCurrency(event.target.value)} className="field">
                 {CURRENCIES.map(([code, name]) => (
                   <option key={code} value={code}>{code} — {name}</option>
                 ))}
               </select>
-              <p className="mt-2 text-xs text-faint">Changes how amounts are shown; stored values are not converted.</p>
+              <p className="mt-2 text-xs text-faint">Changing it lets you convert all amounts at the exchange rate.</p>
             </div>
 
             <fieldset>
@@ -192,7 +237,10 @@ function SettingsPage({ transactions, budgets, loans, replaceAllData }) {
             <div>
               <h2 className="text-lg font-bold">Your data</h2>
               <p className="mt-1 text-sm text-muted">
-                {transactions.length} transactions · {budgets.length} budgets · {loans.length} loans saved on this device.
+                {transactions.length} transactions · {budgets.length} budgets · {loans.length} loans · {accounts.length} accounts saved on this device.
+              </p>
+              <p className="mt-1 text-xs text-faint">
+                {lastBackupAt ? `Last backup: ${formatShortDate(toISODate(new Date(lastBackupAt)))}` : "No backup saved yet."}
               </p>
             </div>
 
@@ -201,7 +249,7 @@ function SettingsPage({ transactions, budgets, loans, replaceAllData }) {
                 Export transactions (CSV)
               </button>
               <button type="button" onClick={exportBackup} className="pill py-3">
-                Download full backup
+                Save full backup
               </button>
               <button type="button" onClick={() => backupInput.current?.click()} className="pill py-3">
                 Restore from backup…
@@ -212,7 +260,7 @@ function SettingsPage({ transactions, budgets, loans, replaceAllData }) {
             <div className="border-t border-line pt-5">
               <button
                 type="button"
-                onClick={clearAll}
+                onClick={() => setDeleteStep("ask")}
                 disabled={!hasData}
                 className="w-full rounded-full px-4 py-3 text-sm font-semibold text-down transition hover:bg-down/10 disabled:opacity-40"
               >
@@ -222,6 +270,62 @@ function SettingsPage({ transactions, budgets, loans, replaceAllData }) {
           </section>
         </div>
       </div>
+
+      <BottomSheet open={Boolean(pendingCurrency)} onClose={() => setPendingCurrency(null)} title={`Switch to ${pendingCurrency ?? ""}`}>
+        {pendingCurrency && (
+          <CurrencyChangeForm
+            key={pendingCurrency}
+            from={settings.currency}
+            to={pendingCurrency}
+            onConvert={convertCurrency}
+            onSymbolOnly={() => {
+              update("currency", pendingCurrency);
+              setPendingCurrency(null);
+            }}
+            onCancel={() => setPendingCurrency(null)}
+          />
+        )}
+      </BottomSheet>
+
+      <BottomSheet open={Boolean(deleteStep)} onClose={() => setDeleteStep(null)} title="Delete all data?">
+        {deleteStep === "saved" ? (
+          <div className="space-y-5">
+            <p className="rounded-2xl bg-up/10 px-4 py-3 text-sm font-medium text-up">
+              Backup saved. You can bring everything back later with Restore from backup.
+            </p>
+            <p className="text-sm text-muted">Delete all transactions, budgets, loans and accounts from this device now?</p>
+            <div className="flex flex-col-reverse gap-3 sm:flex-row">
+              <button type="button" onClick={() => setDeleteStep(null)} className="pill py-3 sm:flex-1">
+                Cancel
+              </button>
+              <button type="button" onClick={deleteEverything} className="w-full rounded-full bg-down px-5 py-3 text-sm font-semibold text-white sm:flex-1">
+                Delete everything
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-5">
+            <p className="text-sm text-muted">
+              This removes {transactions.length} transactions, {budgets.length} budgets, {loans.length} loans and{" "}
+              {accounts.length} accounts from this device. It can&apos;t be undone.
+            </p>
+            <p className="tile px-4 py-3 text-sm text-white/90">
+              Save a backup first so you can restore your data later.
+            </p>
+            <div className="grid gap-3">
+              <button type="button" onClick={backUpBeforeDelete} className="btn-primary w-full">
+                Save backup first
+              </button>
+              <button type="button" onClick={deleteEverything} className="w-full rounded-full px-4 py-3 text-sm font-semibold text-down transition hover:bg-down/10">
+                Delete without backup
+              </button>
+              <button type="button" onClick={() => setDeleteStep(null)} className="pill py-3">
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+      </BottomSheet>
     </div>
   );
 }
