@@ -23,6 +23,25 @@ export const CATEGORIES = {
   income: INCOME_CATEGORIES,
 };
 
+/**
+ * How money moved. Bank and wallet can carry an optional name
+ * (e.g. "Nabil Bank", "eSewa"); cash never does.
+ */
+export const PAYMENT_METHODS = [
+  { value: "cash", label: "Cash", icon: "💵", namePlaceholder: "" },
+  { value: "bank", label: "Bank", icon: "🏦", namePlaceholder: "e.g. Nabil Bank" },
+  { value: "wallet", label: "Wallet", icon: "📱", namePlaceholder: "e.g. eSewa, Khalti" },
+];
+
+export const getPaymentMethodMeta = (value) => PAYMENT_METHODS.find((method) => method.value === value) ?? null;
+
+/** "Bank · Nabil Bank", "Cash", or "" for older transactions recorded without a method. */
+export const formatPaymentMethod = (transaction) => {
+  const meta = getPaymentMethodMeta(transaction?.paymentMethod);
+  if (!meta) return "";
+  return transaction.accountName ? `${meta.label} · ${transaction.accountName}` : meta.label;
+};
+
 /** Icon and colour used to identify each category at a glance. */
 const CATEGORY_META = {
   Food: { icon: "🍔", color: "#fb923c" },

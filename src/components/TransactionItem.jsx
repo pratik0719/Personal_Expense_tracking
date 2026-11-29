@@ -1,6 +1,6 @@
 import { useCurrencyFormatter } from "../context/BrandContext";
 import { useTransactionSheet } from "../context/TransactionSheetContext";
-import { getCategoryMeta } from "../utils/finance";
+import { formatPaymentMethod, getCategoryMeta } from "../utils/finance";
 
 /**
  * One transaction row. The whole row is a large tap target that opens
@@ -39,7 +39,9 @@ function TransactionItem({ transaction }) {
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15px] font-semibold text-white">{transaction.description}</span>
           <span className="mt-0.5 block truncate text-xs text-muted">
-            {hasNote ? transaction.category : isIncome ? "Income" : "Expense"}
+            {[hasNote ? transaction.category : isIncome ? "Income" : "Expense", formatPaymentMethod(transaction)]
+              .filter(Boolean)
+              .join(" · ")}
           </span>
         </span>
 

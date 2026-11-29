@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { useBrand } from "../context/BrandContext";
-import { CATEGORIES, getCategoryMeta, todayISO } from "../utils/finance";
+import { CATEGORIES, PAYMENT_METHODS, getCategoryMeta, getPaymentMethodMeta, todayISO } from "../utils/finance";
 
 /**
  * TransactionForm records a new transaction or edits an existing one.
@@ -18,7 +18,12 @@ function TransactionForm({ initial, defaultType = "expense", onSubmit, onDelete 
   const [category, setCategory] = useState(initial?.category ?? CATEGORIES[defaultType][0]);
   const [description, setDescription] = useState(initial?.description ?? "");
   const [date, setDate] = useState(initial?.date ?? todayISO());
+  const [paymentMethod, setPaymentMethod] = useState(initial?.paymentMethod ?? "cash");
+  const [accountName, setAccountName] = useState(initial?.accountName ?? "");
   const [error, setError] = useState("");
+
+  const methodMeta = getPaymentMethodMeta(paymentMethod);
+  const needsName = paymentMethod === "bank" || paymentMethod === "wallet";
 
   const handleTypeChange = (newType) => {
     setType(newType);
@@ -40,6 +45,9 @@ function TransactionForm({ initial, defaultType = "expense", onSubmit, onDelete 
       // A note is optional; fall back to the category so lists stay readable.
       description: description.trim() || category,
       date,
+      paymentMethod,
+      // Bank / wallet name is optional; cash never has one.
+      accountName: needsName ? accountName.trim() : "",
     });
   };
 
@@ -117,6 +125,47 @@ function TransactionForm({ initial, defaultType = "expense", onSubmit, onDelete 
             );
           })}
         </div>
+      </fieldset>
+
+      {/* Payment method */}
+      <fieldset>
+        <legend className="mb-2 text-sm font-semibold text-muted">
+          {type === "income" ? "Received in" : "Paid with"}
+        </legend>
+        <div className="flex gap-2">
+          {PAYMENT_METHODS.map((method) => (
+            <button
+              key={method.value}
+              type="button"
+              aria-pressed={paymentMethod === method.value}
+              onClick={() => setPaymentMethod(method.value)}
+              className={`pill flex flex-1 items-center justify-center gap-1.5 py-2.5 ${
+                paymentMethod === method.value ? "pill-active" : ""
+              }`}
+            >
+              <span aria-hidden="true">{method.icon}</span>
+              {method.label}
+            </button>
+          ))}
+        </div>
+
+        {needsName && (
+          <div className="mt-3">
+            <label htmlFor="tx-account-name" className="mb-2 block text-sm font-semibold text-muted">
+              {methodMeta.label} name <span className="font-normal text-faint">(optional)</span>
+            </label>
+            <input
+              id="tx-account-name"
+              type="text"
+              maxLength="60"
+              enterKeyHint="done"
+              value={accountName}
+              onChange={(event) => setAccountName(event.target.value)}
+              placeholder={methodMeta.namePlaceholder}
+              className="field"
+            />
+          </div>
+        )}
       </fieldset>
 
       {/* Note + date */}

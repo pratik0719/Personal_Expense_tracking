@@ -1,4 +1,4 @@
-import { sortByDate } from "./finance";
+import { getPaymentMethodMeta, sortByDate } from "./finance";
 
 /** Triggers a browser download of text content. */
 export const downloadFile = (content, filename, type) => {
@@ -15,9 +15,17 @@ const csvCell = (value) => `"${String(value ?? "").replaceAll('"', '""')}"`;
 
 /** Downloads transactions as a spreadsheet-friendly CSV file. */
 export const downloadTransactionsCsv = (transactions, filename) => {
-  const header = ["Date", "Type", "Category", "Description", "Amount"];
+  const header = ["Date", "Type", "Category", "Description", "Payment method", "Account name", "Amount"];
   const rows = sortByDate(transactions).map((transaction) =>
-    [transaction.date, transaction.type, transaction.category, transaction.description, transaction.amount]
+    [
+      transaction.date,
+      transaction.type,
+      transaction.category,
+      transaction.description,
+      getPaymentMethodMeta(transaction.paymentMethod)?.label ?? "",
+      transaction.accountName ?? "",
+      transaction.amount,
+    ]
       .map(csvCell)
       .join(",")
   );
