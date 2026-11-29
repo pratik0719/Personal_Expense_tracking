@@ -152,7 +152,7 @@ function SettingsPage({ transactions, budgets, loans, accounts, replaceAllData }
           </p>
         </section>
 
-        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1fr_0.85fr]">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
           {/* Appearance */}
           <section className="panel space-y-5 p-5">
             <h2 className="text-lg font-bold">Appearance</h2>

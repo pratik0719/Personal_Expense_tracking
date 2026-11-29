@@ -76,7 +76,7 @@ function LoanDetail({ loan, addPayment, deletePayment, onEdit, onDelete }) {
           className="space-y-3"
         >
           <h3 className="text-sm font-semibold text-muted">{isReceivable ? "Record money received" : "Record a repayment"}</h3>
-          <div className="grid grid-cols-[1fr_auto] gap-2">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
             <input
               type="number"
               inputMode="decimal"

@@ -7,6 +7,7 @@ import LoanDetail from "../components/loans/LoanDetail";
 import LoanForm from "../components/loans/LoanForm";
 import PageHeader from "../components/PageHeader";
 import { useCurrencyFormatter } from "../context/BrandContext";
+import { headlineAmountClass } from "../utils/amountSize";
 import { daysUntil, isLoanSettled, loanOutstanding } from "../utils/finance";
 
 const TABS = [
@@ -69,7 +70,7 @@ function LoansPage({ loans, addLoan, updateLoan, deleteLoan, addPayment, deleteP
         {/* Summary */}
         <section className="panel p-5">
           <p className="text-sm font-medium text-white/90">Net position</p>
-          <p className={`money mt-1 text-3xl font-bold ${net < 0 ? "text-down" : net > 0 ? "text-up" : ""}`}>
+          <p className={`money mt-1 font-bold ${headlineAmountClass(`+${formatCurrency(Math.abs(net))}`)} ${net < 0 ? "text-down" : net > 0 ? "text-up" : ""}`}>
             {net > 0 ? "+" : net < 0 ? "−" : ""}
             {formatCurrency(Math.abs(net))}
           </p>

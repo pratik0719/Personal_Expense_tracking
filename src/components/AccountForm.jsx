@@ -54,7 +54,7 @@ function AccountForm({ initial, transactions, linkedCount = 0, onSubmit, onDelet
               type="button"
               aria-pressed={type === method.value}
               onClick={() => setType(method.value)}
-              className={`pill flex flex-1 items-center justify-center gap-1.5 py-2.5 ${type === method.value ? "pill-active" : ""}`}
+              className={`pill flex flex-1 items-center justify-center gap-1.5 px-2! py-2.5 ${type === method.value ? "pill-active" : ""}`}
             >
               <span aria-hidden="true">{method.icon}</span>
               {method.label}

@@ -10,6 +10,7 @@ import SpendGauge, { gaugeAmountClass } from "../components/SpendGauge";
 import StatTile from "../components/StatTile";
 import TransactionGroups from "../components/TransactionGroups";
 import { useCurrencyFormatter } from "../context/BrandContext";
+import { headlineAmountClass } from "../utils/amountSize";
 import { useTransactionSheet } from "../context/TransactionSheetContext";
 import {
   accountBalance,
@@ -72,7 +73,7 @@ function HomePage({ transactions, budgets, loans, accounts = [] }) {
       <PageHeader title="Overview" subtitle={getGreeting()} />
       <MonthFilter selectedMonth={selected} setSelectedMonth={setSelected} />
 
-      <div className="space-y-4 px-4 pt-2 sm:px-6 lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-5 lg:space-y-0 lg:px-8">
+      <div className="space-y-4 px-4 pt-2 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-5 lg:space-y-0 lg:px-8">
         <div className="space-y-4">
           <BackupReminder transactions={transactions} budgets={budgets} loans={loans} accounts={accounts} />
 
@@ -129,7 +130,7 @@ function HomePage({ transactions, budgets, loans, accounts = [] }) {
             {accounts.length > 0 ? (
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-white/90">Total balance</p>
-                <p className={`money mt-1 truncate text-2xl font-bold ${totalBalance(accounts, transactions) < 0 ? "text-down" : ""}`}>
+                <p className={`money mt-1 font-bold ${headlineAmountClass(formatCurrency(totalBalance(accounts, transactions)))} ${totalBalance(accounts, transactions) < 0 ? "text-down" : ""}`}>
                   {formatCurrency(totalBalance(accounts, transactions))}
                 </p>
                 <ul className="mt-3 space-y-1.5 text-sm">

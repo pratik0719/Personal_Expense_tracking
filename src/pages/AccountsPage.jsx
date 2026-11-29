@@ -5,6 +5,7 @@ import BottomSheet from "../components/BottomSheet";
 import { InfoIcon, PlusIcon } from "../components/Icons";
 import PageHeader from "../components/PageHeader";
 import { useCurrencyFormatter } from "../context/BrandContext";
+import { headlineAmountClass } from "../utils/amountSize";
 import {
   accountBalance,
   filterByMonth,
@@ -68,7 +69,7 @@ function AccountsPage({ accounts, transactions, addAccount, updateAccount, delet
           <>
             <section className="panel p-5">
               <p className="text-sm font-medium text-white/90">Total balance</p>
-              <p className={`money mt-2 text-3xl font-bold ${total < 0 ? "text-down" : ""}`}>{formatCurrency(total)}</p>
+              <p className={`money mt-2 font-bold ${headlineAmountClass(formatCurrency(total))} ${total < 0 ? "text-down" : ""}`}>{formatCurrency(total)}</p>
               <p className="mt-1 text-xs text-muted">Across {accounts.length} account{accounts.length === 1 ? "" : "s"}</p>
 
               <div className="mt-4 grid grid-cols-2 gap-3">
@@ -91,7 +92,7 @@ function AccountsPage({ accounts, transactions, addAccount, updateAccount, delet
               )}
             </section>
 
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {sorted.map((account) => {
                 const meta = getPaymentMethodMeta(account.type);
                 const balance = accountBalance(account, transactions);

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { useCurrencyFormatter } from "../context/BrandContext";
+import { headlineAmountClass } from "../utils/amountSize";
 import { filterByMonth, sumAmounts } from "../utils/finance";
 
 const IN_COLOR = "#34d399";
@@ -78,7 +79,7 @@ function FinanceChart({ transactions, month, year }) {
           ))}
         </div>
       </div>
-      <p className={`money mt-2 text-3xl font-bold ${totalIn - totalOut < 0 ? "text-down" : ""}`}>
+      <p className={`money mt-2 font-bold ${headlineAmountClass(formatCurrency(totalIn - totalOut))} ${totalIn - totalOut < 0 ? "text-down" : ""}`}>
         {formatCurrency(totalIn - totalOut)}
       </p>
       <p className="mt-1 text-xs text-muted">Net saved over the last {range} months</p>

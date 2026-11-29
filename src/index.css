@@ -54,6 +54,25 @@ body {
     radial-gradient(700px 340px at 50% -140px, color-mix(in srgb, var(--brand-accent) 55%, transparent), transparent 72%),
     var(--color-ink);
   background-repeat: no-repeat;
+  /* iPhone Safari ignores overflow on <html> alone; clip (unlike hidden) keeps sticky headers working. */
+  overflow-x: clip;
+}
+
+/*
+ * Grid and flex children default to "at least as wide as my content", so one
+ * long bank name or note could push a column (and the page) wider than the
+ * screen. Let them shrink; text inside truncates or wraps instead.
+ */
+@layer base {
+  .grid > *,
+  .flex > * {
+    min-width: 0;
+  }
+
+  /* Browsers make <fieldset> at least as wide as its content by default. */
+  fieldset {
+    min-width: 0;
+  }
 }
 
 button {
@@ -163,6 +182,8 @@ button:disabled {
 
 /* Big money figures use a monospaced face, like a statement. */
 @utility money {
+  /* Very large amounts wrap onto a second line instead of running off-screen. */
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;

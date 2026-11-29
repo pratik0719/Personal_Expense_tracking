@@ -8,6 +8,7 @@ import MonthFilter from "../components/MonthFilter";
 import PageHeader from "../components/PageHeader";
 import StatTile from "../components/StatTile";
 import { useCurrencyFormatter } from "../context/BrandContext";
+import { headlineAmountClass } from "../utils/amountSize";
 import { downloadTransactionsCsv } from "../utils/download";
 import {
   filterByMonth,
@@ -139,7 +140,7 @@ function ReportPage({ transactions, budgets, accounts }) {
               {tab === "expense" && (
                 <>
                   <p className="text-sm font-medium text-white/90">Total spend</p>
-                  <p className="money mt-1 text-3xl font-bold">{formatCurrency(spent)}</p>
+                  <p className={`money mt-1 font-bold ${headlineAmountClass(formatCurrency(spent))}`}>{formatCurrency(spent)}</p>
                   <div className="mt-4">
                     <StackedBar rows={expenseRows} />
                   </div>
@@ -172,7 +173,7 @@ function ReportPage({ transactions, budgets, accounts }) {
               {tab === "income" && (
                 <>
                   <p className="text-sm font-medium text-white/90">Income</p>
-                  <p className="money mt-1 text-3xl font-bold text-up">{formatCurrency(income)}</p>
+                  <p className={`money mt-1 font-bold text-up ${headlineAmountClass(formatCurrency(income))}`}>{formatCurrency(income)}</p>
                   <div className="mt-4">
                     <StackedBar rows={incomeRows} />
                   </div>

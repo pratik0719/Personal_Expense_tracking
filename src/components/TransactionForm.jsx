@@ -157,7 +157,7 @@ function TransactionForm({ initial, defaultType = "expense", accounts = [], onSu
               type="button"
               aria-pressed={paymentMethod === method.value}
               onClick={() => handleMethodChange(method.value)}
-              className={`pill flex flex-1 items-center justify-center gap-1.5 py-2.5 ${
+              className={`pill flex flex-1 items-center justify-center gap-1.5 px-2! py-2.5 ${
                 paymentMethod === method.value ? "pill-active" : ""
               }`}
             >
@@ -209,7 +209,7 @@ function TransactionForm({ initial, defaultType = "expense", accounts = [], onSu
       </fieldset>
 
       {/* Note + date */}
-      <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
+      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
         <div>
           <label htmlFor="tx-description" className="mb-2 block text-sm font-semibold text-muted">
             Note <span className="font-normal text-faint">(optional)</span>
