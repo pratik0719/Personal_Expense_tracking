@@ -246,6 +246,35 @@ input[type="number"] {
   -moz-appearance: textfield;
 }
 
+/*
+ * iPhone Safari gives date inputs a fixed minimum width and ignores
+ * width: 100%, so they stuck out of forms and made sheets scroll sideways.
+ */
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+/* Bottom sheets only ever scroll vertically; block sideways swipes and bounce. */
+.sheet-scroll {
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior-x: none;
+}
+
+/* Nothing in a form may be wider than the form. */
+form input,
+form select,
+form textarea {
+  max-width: 100%;
+}
+
 .scrollbar-none {
   scrollbar-width: none;
 }

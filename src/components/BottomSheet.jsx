@@ -36,9 +36,10 @@ function BottomSheet({ open, onClose, title, children }) {
       onClick={(event) => {
         if (event.target === dialogRef.current) onClose();
       }}
-      className="sheet fixed inset-x-0 top-auto bottom-0 m-0 max-h-[92dvh] w-full max-w-none rounded-t-[2rem] border border-b-0 border-line bg-[#101026] p-0 text-white shadow-2xl sm:inset-0 sm:m-auto sm:max-h-[88dvh] sm:max-w-lg sm:rounded-[2rem] sm:border-b"
+      className="sheet fixed inset-x-0 top-auto bottom-0 m-0 max-h-[92dvh] w-full max-w-none overflow-hidden rounded-t-[2rem] border border-b-0 border-line bg-[#101026] p-0 text-white shadow-2xl sm:inset-0 sm:m-auto sm:max-h-[88dvh] sm:max-w-lg sm:rounded-[2rem] sm:border-b"
     >
-      <div className="max-h-[92dvh] overflow-y-auto overscroll-contain sm:max-h-[88dvh]">
+      {/* Scrolls up and down only: nothing inside can make the sheet move sideways. */}
+      <div className="sheet-scroll max-h-[92dvh] overflow-x-hidden overflow-y-auto overscroll-contain sm:max-h-[88dvh]">
         <div className="sticky top-0 z-10 bg-[#101026]/95 px-5 pt-3 pb-3 backdrop-blur sm:px-6 sm:pt-5">
           <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-white/15 sm:hidden" aria-hidden="true" />
 
