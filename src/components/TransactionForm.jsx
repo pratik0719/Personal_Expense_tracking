@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 import { useBrand } from "../context/BrandContext";
 import { CATEGORIES, PAYMENT_METHODS, getCategoryMeta, getPaymentMethodMeta, todayISO } from "../utils/finance";
@@ -9,7 +10,7 @@ import { CATEGORIES, PAYMENT_METHODS, getCategoryMeta, getPaymentMethodMeta, tod
  * Thumb-first: a large amount field with a numeric keypad, tappable
  * category tiles instead of a dropdown, and errors shown inline.
  */
-function TransactionForm({ initial, defaultType = "expense", accounts = [], onSubmit, onDelete }) {
+function TransactionForm({ initial, defaultType = "expense", accounts = [], onSubmit, onDelete, onClose }) {
   const { settings } = useBrand();
   const isEditing = Boolean(initial);
 
@@ -185,7 +186,11 @@ function TransactionForm({ initial, defaultType = "expense", accounts = [], onSu
 
         {methodAccounts.length === 0 && (
           <p className="mt-2 text-xs text-faint">
-            Add your {methodMeta.label.toLowerCase()} under Accounts to track its balance automatically.
+            {/* Leaving the form for the Accounts page: close the sheet so the page is usable. */}
+            <Link to="/accounts" onClick={onClose} className="font-semibold text-brand underline underline-offset-2">
+              Add your {methodMeta.label.toLowerCase()} in Accounts
+            </Link>{" "}
+            to track its balance automatically.
           </p>
         )}
 

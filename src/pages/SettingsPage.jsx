@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 
 import fallbackLogo from "../assets/app-logo.png";
 import BottomSheet from "../components/BottomSheet";
 import CurrencyChangeForm from "../components/CurrencyChangeForm";
+import { WalletIcon } from "../components/Icons";
 import PageHeader from "../components/PageHeader";
 import { DEFAULT_SETTINGS, useBrand, useCurrencyFormatter } from "../context/BrandContext";
 import { downloadTransactionsCsv, getLastBackupAt, saveFullBackup } from "../utils/download";
@@ -137,6 +139,22 @@ function SettingsPage({ transactions, budgets, loans, accounts, replaceAllData }
             {notice.text}
           </p>
         )}
+
+        {/* Phones have no Accounts tab, so this is the way in from Settings. */}
+        <Link to="/accounts" className="panel flex items-center gap-3 p-4 transition hover:brightness-110 lg:hidden">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-white/[0.06] text-muted" aria-hidden="true">
+            <WalletIcon />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-white">Accounts</span>
+            <span className="mt-0.5 block text-xs text-muted">
+              {accounts.length > 0
+                ? `${accounts.length} account${accounts.length === 1 ? "" : "s"} · cash, bank and wallet balances`
+                : "Add cash, bank and wallet balances"}
+            </span>
+          </span>
+          <span className="text-xl text-muted" aria-hidden="true">›</span>
+        </Link>
 
         {/* Storage */}
         <section className="panel p-5">

@@ -49,6 +49,7 @@ export function TransactionSheetProvider({
             initial={isEditing ? sheet.transaction : undefined}
             defaultType={sheet.type}
             accounts={accounts}
+            onClose={close}
             onSubmit={(transaction) => {
               if (isEditing) updateTransaction(transaction);
               else addTransaction(transaction);

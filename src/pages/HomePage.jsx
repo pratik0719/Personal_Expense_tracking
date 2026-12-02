@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 import BackupReminder from "../components/BackupReminder";
 import { CategoryChips } from "../components/CategoryBreakdown";
-import { InfoIcon } from "../components/Icons";
+import { InfoIcon, PlusIcon } from "../components/Icons";
 import MonthFilter from "../components/MonthFilter";
 import PageHeader from "../components/PageHeader";
 import SpendGauge, { gaugeAmountClass } from "../components/SpendGauge";
@@ -148,10 +148,15 @@ function HomePage({ transactions, budgets, loans, accounts = [] }) {
                 {accounts.length > 3 && <p className="mt-2 text-xs text-muted">+{accounts.length - 3} more</p>}
               </div>
             ) : (
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-white/90">Track your balances</p>
-                <p className="mt-1 text-xs text-muted">Add cash, bank and wallet amounts. They update as you record income and expenses.</p>
-              </div>
+              <>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand/20 text-brand" aria-hidden="true">
+                  <PlusIcon className="h-5 w-5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-white">Add your accounts</p>
+                  <p className="mt-1 text-xs text-muted">Cash, bank and wallet balances. They update as you record income and expenses.</p>
+                </div>
+              </>
             )}
             <span className="text-xl text-muted" aria-hidden="true">›</span>
           </Link>
