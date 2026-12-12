@@ -13,6 +13,8 @@ export const EXPENSE_CATEGORIES = [
   "Entertainment",
   "Health",
   "Education",
+  "Scooter",
+  "Personal",
   "Other",
 ];
 
@@ -94,6 +96,8 @@ const CATEGORY_META = {
   Entertainment: { icon: "🎬", color: "#fbbf24" },
   Health: { icon: "💊", color: "#a78bfa" },
   Education: { icon: "📚", color: "#2dd4bf" },
+  Scooter: { icon: "🛵", color: "#a3e635" },
+  Personal: { icon: "👤", color: "#f43f5e" },
   Salary: { icon: "💼", color: "#3b82f6" },
   Freelance: { icon: "💻", color: "#34d399" },
   Gift: { icon: "🎁", color: "#f472b6" },

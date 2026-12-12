@@ -135,6 +135,8 @@ Expense categories currently include options such as:
 - Entertainment
 - Health
 - Education
+- Scooter
+- Personal
 - Other
 
 Income categories currently include:

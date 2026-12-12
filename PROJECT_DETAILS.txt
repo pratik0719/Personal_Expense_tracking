@@ -24,7 +24,7 @@ Main Features
 
 3. Supported categories
    - Expense: Food, Transport, Shopping, Bills, Entertainment, Health,
-     Education, and Other.
+     Education, Scooter, Personal, and Other.
    - Income: Salary, Freelance, Gift, and Other.
 
 4. Transaction management
